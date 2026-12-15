@@ -1,0 +1,84 @@
+Here is the Advanced Terraform summary from the session:
+
+Terraform Version: Always use version 0.13 or greater. Before 0.13, credentials like access keys had to be written directly in the code, which was a security risk. From 0.13 onwards, sensitive variables and credentials can be managed securely via AWS Configure or cloud plugins.
+
+Key Terraform Commands:
+
+Init: Downloads all required providers, plugins, and dependencies into a .terraform folder. Also locks the main configuration file.
+Plan: Checks the state file against current code and shows what will be created, changed, or deleted. Does not make actual changes.
+Apply: Executes the actual infrastructure changes based on the plan. Updates the state file with new information.
+Refresh: Updates the state file if any manual changes were made directly to the infrastructure outside of Terraform.
+Destroy: Destroys all infrastructure defined in the code. To delete a single resource, use the target flag with the resource name.
+Validate: Checks the syntax of your Terraform code to ensure it is correct before running plan or apply.
+Format (fmt): Fixes indentation and formatting of Terraform code files.
+Key Files:
+
+main.tf: Main file where all resources are defined.
+provider.tf: Defines the target cloud provider such as AWS, Azure, or GCP.
+variable.tf: Defines variables and their default values.
+terraform.tfvars: Used to pass different variable values for different environments like dev or UAT.
+output.tf: Defines what information is displayed after apply, such as IP addresses or DNS URLs. Sensitive outputs can be marked with sensitive equal to true.
+backend.tf: Configures where the state file is stored remotely, commonly in an S3 bucket with versioning enabled.
+State File: Stores memory of all infrastructure actions. Best practice is to store it in S3 with versioning for recovery and auditing. DynamoDB can be used for state locking to prevent concurrent changes.
+
+Modules: Reusable groups of resources. Called using a source reference in main.tf. Helps avoid repetition and supports enterprise-level infrastructure management.
+
+Workspace: Allows managing multiple environments like dev, UAT, and prod from a single Terraform setup using commands like workspace new and workspace select.
+
+Terraform Enterprise: Offers advanced features like clustering, single sign-on, auditing, and private networking, but is a paid option.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Here are some Terraform interview questions and answers based on what was discussed in the session:
+
+Q1. What is Terraform and why is it used?
+A: Terraform is a powerful CLI tool used for deploying and managing infrastructure. It is used to provision infrastructure on cloud platforms like AWS, GCP, and Azure using code written in configuration files.
+
+Q2. What is the purpose of the Terraform state file?
+A: The state file stores the memory of all activities performed by Terraform. It keeps track of what infrastructure has been created so that Terraform knows what changes need to be made. In real-time companies, the state file is stored in S3 with versioning enabled for better management and security.
+
+Q3. What are the main Terraform commands?
+A: Init - downloads all required dependencies and plugins. Plan - checks the state file and shows what changes will be made. Apply - executes the actual changes in the environment. Destroy - removes all infrastructure defined in the code. Validate - checks the syntax of the code. Refresh - updates the state file if any manual changes were made to the infrastructure.
+
+Q4. Why should we use Terraform version greater than 0.13?
+A: Before version 0.13, sensitive information like access keys and secret keys had to be written directly in the code, which was a security risk. From version 0.13 onwards, credentials can be configured securely using AWS Configure or cloud plugins, avoiding hardcoding of sensitive data.
+
+Q5. What is a Terraform module?
+A: A module is a group of resources that can be reused again and again. For example, a networking module can contain VPC, subnet, internet gateway, and related components. You call a module by referencing its source path in the main file.
+
+Q6. How do you delete only one specific resource out of many?
+A: You can use the destroy command with the target flag and specify the resource name to delete only that particular resource without affecting others.
+
+Q7. What is the backend file in Terraform?
+A: The backend file defines where the Terraform state file should be stored remotely, such as in an S3 bucket. It is different from the state file itself, which holds the actual infrastructure memory.
+
+Scenario 1: You have 5 resources created via Terraform, but you want to delete only 1 specific resource. How will you do it?
+Answer: You will use the "terraform destroy" command with the "-target" flag, and provide the specific resource name you want to delete. You need to find the exact resource name from your code and pass it with the target option.
+
+Scenario 2: You ran "terraform apply" and the state file got created. Later someone manually made changes to the infrastructure. How will you sync those changes?
+Answer: You will use the "terraform refresh" command. This will detect the manual changes done in the infrastructure and update the state file with the latest information.
+
+Scenario 3: Your state file is stored locally and there is a risk of losing it. What is the best solution?
+Answer: Store the state file remotely in an S3 bucket with versioning enabled. You configure this using a backend.tf file. S3 is preferred because it is cost-effective, supports versioning, and is secure. You can also use DynamoDB for state locking to prevent two people from making changes at the same time.
+
+Scenario 4: You have multiple environments like dev, UAT, and production. How will you manage them using Terraform?
+Answer: You can use Terraform workspaces. Use "terraform workspace new dev" to create a new workspace, and then switch between workspaces as needed. Each workspace maintains its own state file separately.
+
+Scenario 5: Before version 0.13, what was the problem with sensitive information like credentials in Terraform?
+Answer: Before version 0.13, developers had to write access keys and secret keys directly inside the code, which was a security risk. From version 0.13 onwards, credentials can be configured using AWS Configure or cloud plugins, so sensitive information does not need to be hardcoded in the Terraform files.
