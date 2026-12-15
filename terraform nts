@@ -82,3 +82,48 @@ Answer: You can use Terraform workspaces. Use "terraform workspace new dev" to c
 
 Scenario 5: Before version 0.13, what was the problem with sensitive information like credentials in Terraform?
 Answer: Before version 0.13, developers had to write access keys and secret keys directly inside the code, which was a security risk. From version 0.13 onwards, credentials can be configured using AWS Configure or cloud plugins, so sensitive information does not need to be hardcoded in the Terraform files.
+
+
+Here are some interview questions and answers based on the Terraform and AWS topics discussed in the meeting:
+
+Q1. What is Terraform and what language does it use?
+A: Terraform is an Infrastructure as Code tool used to provision cloud resources. It uses HCL (HashiCorp Configuration Language) to write the code.
+
+Q2. What are the main Terraform commands?
+A: The main commands are:
+
+terraform init: Downloads provider plugins, initializes modules, and sets up the working directory.
+terraform validate: Checks the syntax of the code.
+terraform plan: Verifies what resources will be created, updated, or destroyed. It also creates/updates the state file.
+terraform apply: Executes the plan and provisions the resources.
+terraform destroy: Deletes all resources defined in the configuration.
+Q3. What is a Terraform state file?
+A: The state file is the memory of Terraform. It stores the current information about the provisioned infrastructure. There are two parts: the main state file and a backup file. In real-time, the state file is stored in a remote backend to avoid corruption.
+
+Q4. What is the difference between variables.tf and terraform.tfvars?
+A: variables.tf is where you declare or define variables. terraform.tfvars is where you assign or set the actual values for those variables.
+
+Q5. What is a Terraform module?
+A: A module is a reusable collection of Terraform configuration files. You write or download it once and call it multiple times for different environments or teams by changing variable values.
+
+Q6. Can terraform plan succeed but terraform apply fail?
+A: Yes, it is possible. For example, if the IAM user has read-only access, the plan will succeed but apply will fail because it does not have permission to create resources.
+
+Q7. What is a three-tier architecture in AWS?
+A: It consists of three layers: the web/front-end layer, the middleware/application layer, and the database layer. Each layer can run on separate EC2 instances and they interact with each other through APIs.
+
+
+Scenario 1: Terraform Plan succeeds but Apply fails. Why?
+Answer: This can happen because during Plan, Terraform uses read-only access to verify resources. But during Apply, it needs write permissions. If the IAM user does not have full permissions, Apply will fail even if Plan succeeded. In our company, we faced this when the IAM user had only read access configured.
+
+Scenario 2: The AMI version in your Terraform code is outdated and causing an error. How do you fix it?
+Answer: We read the error message carefully, which pointed to a specific line in the module's main.tf file. The error said Ubuntu 18 AMI is no longer available. We replaced it with Ubuntu 22 or 24 by updating the AMI filter in that line. This is also called OS migration.
+
+Scenario 3: Terraform validate fails due to a network/plugin issue in production but works in dev. Why?
+Answer: Dev and production are in different networks. The production network was blocking the plugin download. We coordinated with the networking team to allow the required traffic. This is a common real-time scenario when moving code across environments.
+
+Scenario 4: The state file gets accidentally deleted. What happens?
+Answer: Terraform loses memory of what infrastructure exists. If you run Apply again, it will try to create everything from scratch, possibly causing duplicate resources. To avoid this, we store the state file in a remote backend like S3, so it is always safe and recoverable.
+
+Scenario 5: You need to deploy the same infrastructure for dev, QA, and production. How?
+Answer: We use Terraform workspaces. Each workspace represents a separate environment. We change variable values like region or instance type using the variable.tf file, while keeping the same core code. This avoids code duplication and maintains consistency across environments.
