@@ -1,4 +1,4 @@
-Here is the Advanced Terraform summary from the session:
+Here is the Advanced Terraform summary from the session:.
 
 Terraform Version: Always use version 0.13 or greater. Before 0.13, credentials like access keys had to be written directly in the code, which was a security risk. From 0.13 onwards, sensitive variables and credentials can be managed securely via AWS Configure or cloud plugins.
 
